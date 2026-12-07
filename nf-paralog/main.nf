@@ -57,7 +57,7 @@ process FASTP_MERGED {
     // takes paired-end raw sequencing reads, cleans them up (quality filtering, adapter trimming, poly-G tail removal), 
     // and attempts to merge overlapping forward and reverse reads into single, longer reads.
     tag "$sample_id"
-    publishDir "${params.outdir}/fastp", mode: 'copy', pattern: "*.{html,json}"
+    publishDir "${params.outdir}/large_data/fastp", mode: 'copy', pattern: "*.{html,json}"
 
     input:
     tuple val(sample_id), path(reads)
