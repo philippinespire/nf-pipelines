@@ -8,7 +8,7 @@ include { BWA_UNMERGED as BWA_UNMERGED_PASS1; BWA_UNMERGED as BWA_UNMERGED_PASS2
 
 // --- Default Parameters ---
 params.samplesheet = "${projectDir}/inputfiles/samplesheet.csv" // Preferred way to provide sample metadata, including sample IDs and eras (modern or historical).
-params.samples_file = "${projectDir}/inputfiles/fastq_filenames.txt" // Legacy way to provide sample metadata. One-column text file with sample IDs. All modern by default.
+params.samples_file = null // Legacy way to provide sample metadata. One-column text file with sample IDs. All modern by default.
 params.indir        = "${projectDir}/data/symlinks" // Directory where raw FASTQ files are expected.
 params.outdir       = "${projectDir}/results" // Directory where all output files will be written.
 params.reference    = "${projectDir}/data/reference/<reference>.fasta" // Path to reference genome FASTA file.
@@ -845,25 +845,28 @@ workflow HISTORICAL_PIPELINE {
 }
 
 workflow {
-    def samplesheet_file = file(params.samplesheet)
-    def legacy_samples_file = file(params.samples_file)
+    def samplesheet_file = params.samplesheet ? file(params.samplesheet) : null
+    def legacy_samples_file = params.samples_file ? file(params.samples_file) : null
 
     // --- Input Channels ---
     // Sample metadata is taken from a CSV when available.
     // Fallback: legacy one-column sample list, which defaults all samples to modern.
-    sample_metadata_ch = samplesheet_file.exists() ?
-        Channel
+    if (samplesheet_file && samplesheet_file.exists()) {
+        sample_metadata_ch = Channel
             .fromPath(samplesheet_file, checkIfExists: true)
             .splitCsv(header: true)
             .map { row -> tuple(row.sample.trim(), row.era?.trim()?.toLowerCase() ?: 'modern') }
             .filter { sample_id, era -> sample_id }
-        :
-        Channel
+    } else if (legacy_samples_file && legacy_samples_file.exists()) {
+        sample_metadata_ch = Channel
             .fromPath(legacy_samples_file, checkIfExists: true)
             .splitText()
             .map { it.trim() }
             .filter { it.length() > 0 }
             .map { sample_id -> tuple(sample_id, 'modern') }
+    } else {
+        error "No valid sample input found. Provide an existing CSV via params.samplesheet (${params.samplesheet}) or a sample list via params.samples_file (${params.samples_file})."
+    }
 
     modern_samples_ch = sample_metadata_ch
         .filter { sample_id, era -> era != params.historical_era }

@@ -65,7 +65,7 @@ All core parameters are declared in `main.nf` and can be customized in the scrip
 ```
 // --- Input & Path Parameters ---
 params.samplesheet              = "${projectDir}/inputfiles/samplesheet.csv"           // Preferred way to provide sample metadata, including sample IDs and eras (modern or historical).
-params.samples_file             = "${projectDir}/inputfiles/fastq_filenames.txt"       // Legacy way to provide sample metadata. One-column text file with sample IDs. All modern by default.
+params.samples_file             = null       // Legacy way to provide sample metadata. One-column text file with sample IDs. All modern by default.
 params.indir                    = "${projectDir}/data/symlinks"                        // Directory where raw FASTQ files are expected.
 params.outdir                   = "${projectDir}/results"                              // Directory where all output files will be written.
 params.reference                = "${projectDir}/data/reference/<reference>.fasta"     // Path to reference genome FASTA file.
