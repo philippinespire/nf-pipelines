@@ -25,7 +25,7 @@ process ANGSD_DIVERSITY {
     """
 }
 
-// Plots pi and Watterson's theta for historic and modern populations, and outputs a summary table of the results
+// Plots pi, Watterson's theta, and Tajima's D for historic and modern populations, and outputs a summary table of the results
 process PLOT_PI_DIVERSITY {
     tag "Plot pi: ${region}"
     publishDir "${params.outdir}/diversity", mode: 'copy'
