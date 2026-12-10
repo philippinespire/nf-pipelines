@@ -1,7 +1,11 @@
 process RUN_ACER {
     tag "ACER Selection Scan"
-    publishDir "${params.outdir}/selection", mode: 'copy', pattern: "!final_test_results.tsv"
-    publishDir "${params.outdir}/large_data/selection",    mode: 'copy', pattern: "final_test_results.tsv"
+    publishDir "${params.outdir}/selection", mode: 'copy',
+        saveAs: { filename ->
+            (filename == 'final_test_results.tsv' || filename == 'final_cmh_results_full.tsv') ? null : filename
+        }
+    publishDir "${params.outdir}/large_data/selection", mode: 'copy',
+        pattern: "final_{test_results,cmh_results_full}.tsv"
 
     input:
     path mafs           // All ${region}_${era}.mafs.gz files from ANGSD_GL_POP
@@ -11,10 +15,11 @@ process RUN_ACER {
     path samplesheet    // To map historic/modern pairs per region
 
     output:
-    path "iteration_summary.tsv"     , emit: summary
-    path "final_test_results.tsv"    , emit: chisq_results
-    path "ne_bootstrap.tsv"          , emit: ne_boot
-    path "*.png"                     , optional: true, emit: plots
+    path "iteration_summary.tsv"      , emit: summary
+    path "final_test_results.tsv"     , emit: chisq_results
+    path "final_cmh_results_full.tsv" , optional: true, emit: cmh_results
+    path "ne_bootstrap.tsv"           , emit: ne_boot
+    path "*.png"                      , optional: true, emit: plots
 
     script:
     """
